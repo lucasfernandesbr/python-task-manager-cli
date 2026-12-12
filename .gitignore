@@ -1,0 +1,18 @@
+# Artefatos de compilação do Python
+__pycache__/
+*.py[cod]
+
+# Ambientes virtuais
+.venv/
+venv/
+
+# Dados gerados em tempo de execução
+tasks.json
+
+# Ferramentas locais
+.tokensave/
+
+# Claude
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/.headroom_wrap_marker.json

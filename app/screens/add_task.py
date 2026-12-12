@@ -2,33 +2,22 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from app import ui
 from app.models import Task
+from app.navigation import Screen
 
 if TYPE_CHECKING:
-  from app.core import App
+    from app.core import App
 
 
-def run(app: App):
-  print("\nFill task information: ")
+def run(app: App) -> None:
+    print("\nFill in the task information:")
 
-  while True:
-    task_title = input("\nTitle: ")
+    title = ui.read_non_empty("\nTitle: ", "The task title is required.")
+    description = ui.read_non_empty("\nDescription: ", "The task description is required.")
 
-    if not task_title.strip():
-      print("Task title should be filled")
-      return
-    else:
-      break
+    app.repository.add(Task(name=title, description=description))
+    print("Task added!")
 
-  while True:
-    task_description = input("\nDescription: ")
-
-    if not task_title.strip():
-      print("Task description should be filled")
-      return
-    else:
-      break
-
-  app.tasks.append(Task(name=task_title, description=task_description))
-  app.clear()
-  app.current_tab = 1
+    app.clear()
+    app.current_screen = Screen.MAIN_MENU

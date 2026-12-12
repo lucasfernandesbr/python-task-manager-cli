@@ -2,49 +2,54 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from app import ui
 from app.models import Task
+from app.navigation import Screen
 
 if TYPE_CHECKING:
-  from app.core import App
+    from app.core import App
 
 
-def run(app: App):
-  if app.current_task is None:
-    print("No task selected")
-    app.current_tab = 2
-    return
+def run(app: App) -> None:
+    index = app.current_task_index
+    task = app.repository.get(index) if index is not None else None
 
-  selected_task = app.tasks[app.current_task - 1]
+    if index is None or task is None:
+        print("No task selected.")
+        app.current_screen = Screen.TASK_LIST
+        return
 
-  print(f"\nTask {selected_task.name}\n")
-  print(f"Title: {selected_task.name}")
-  print(f"Description: {selected_task.description}")
+    print(f"\nTask {task.name}\n")
+    print(f"Title: {task.name}")
+    print(f"Description: {task.description}")
 
-  print("\nDo want to update this task?\n")
-  print("1. Yes")
-  print("2. No")
+    print("\nDo you want to update this task?\n")
+    print("1. Yes")
+    print("2. No")
 
-  user_option = input("\nAnswer: ").strip()
+    option = ui.read_text("\nAnswer: ")
 
-  test = user_option.isdigit() and user_option == 2
-  print(test)
+    if option == "2":
+        _back_to_menu(app)
+        return
 
-  if user_option.isdigit() and int(user_option) == 2:
+    if option == "1":
+        app.clear()
+
+        title = ui.read_non_empty("\nTitle: ", "The task title is required.")
+        description = ui.read_non_empty("\nDescription: ", "The task description is required.")
+
+        updated_task = Task(name=title, description=description, completed=task.completed)
+        app.repository.update(index, updated_task)
+        print("Task updated!")
+
+        _back_to_menu(app)
+        return
+
+    print("Choose a valid option.")
+
+
+def _back_to_menu(app: App) -> None:
     app.clear()
-    app.current_tab = 1
-
-    return
-
-  if user_option.isdigit() and int(user_option) == 1:
-    app.clear()
-
-    task_title = input("\nTitle: ")
-    task_description = input("\nDescription: ")
-
-    updated_task = Task(name=task_title, description=task_description)
-    app.tasks[app.current_task - 1] = updated_task
-
-    app.clear()
-    app.current_tab = 1
-
-    return
+    app.current_task_index = None
+    app.current_screen = Screen.MAIN_MENU

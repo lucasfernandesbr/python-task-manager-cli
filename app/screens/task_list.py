@@ -2,79 +2,56 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from app.models import Task
+from app import ui
+from app.navigation import Screen
 
 if TYPE_CHECKING:
-  from app.core import App
+    from app.core import App
 
 
 def run(app: App) -> None:
-  print("\nTask List:")
+    print("\nTask list:")
 
-  if not app.tasks:
-    print("\nThere is no registered task")
-  else:
-    for index, task in enumerate[Task](app.tasks, start=1):
-      print(f"{index}. {task.name}{' ✔' if task.completed else ' ✘'}")
+    if app.repository.is_empty:
+        print("\nThere are no registered tasks.")
+    else:
+        ui.list_tasks(app.tasks)
+        print("\nA. View task")
+        print("B. Update task")
 
-    print("\nA. View task")
-    print("B. Update task")
+    print("\n0. Back to main menu")
 
-  print("\n0. Back to Main Menu")
+    option = ui.read_text("\nAnswer: ").upper()
 
-  while True:
-    menu_option = input("\nAnswer: ")
-
-    if menu_option.isdigit():
-      option = int(menu_option)
-
-      print("opção escolhida ", option)
-
-      if option == 0:
+    if option == "0":
         app.clear()
-        app.current_tab = 1
-        break
-      else:
-        print("Choose a valid option")
+        app.current_screen = Screen.MAIN_MENU
         return
 
-    if menu_option.upper() == "A":
-      app.clear()
+    if app.repository.is_empty:
+        print("Choose a valid option.")
+        return
 
-      for index, task in enumerate[Task](app.tasks, start=1):
-        print(f"{index}. {task.name}{' ✔' if task.completed else ' ✘'}")
+    if option == "A":
+        _select_and_go(app, Screen.TASK_VIEW)
+        return
 
-      while True:
-        selected_task = input("Select the task to be open: ").strip()
+    if option == "B":
+        _select_and_go(app, Screen.UPDATE_TASK)
+        return
 
-        if selected_task.isdigit() and 1 <= int(selected_task) <= len(app.tasks):
-          app.current_task = int(selected_task)
-          app.clear()
-          app.current_tab = 3
-          break
+    print("Choose a valid option.")
 
-        print("Choose a valid task")
 
-      return
+def _select_and_go(app: App, screen: Screen) -> None:
+    app.clear()
+    ui.list_tasks(app.tasks)
 
-    if menu_option.upper() == "B":
-      app.clear()
+    index = ui.select_task_index(app.tasks, "\nSelect the task (0 to go back): ")
+    if index is None:
+        app.clear()
+        return
 
-      for index, task in enumerate[Task](app.tasks, start=1):
-        print(f"{index}. {task.name}{' ✔' if task.completed else ' ✘'}")
-
-      while True:
-        selected_task = input("Select the task to be open: ").strip()
-
-        if selected_task.isdigit() and 1 <= int(selected_task) <= len(app.tasks):
-          app.clear()
-          app.current_task = int(selected_task)
-          app.current_tab = 5
-          break
-
-        print("Choose a valid task")
-
-      return
-
-    print("Choose a valid option")
-    return
+    app.current_task_index = index
+    app.clear()
+    app.current_screen = screen
