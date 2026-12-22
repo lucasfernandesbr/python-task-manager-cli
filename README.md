@@ -1,48 +1,75 @@
-# Lista de Tarefas
+# Task List (CLI)
 
-Gerenciador de lista de tarefas de linha de comando, escrito em Python.
-Foi o primeiro projeto feito para aprender a programar em Python.
+> **Note:** I made the first commits of this project manually, without using Claude. Afterwards, I used Claude to understand what could be improved and to make those adjustments.
 
-## Como executar
+A command-line task manager. It was my first complete Python project.
+
+## Learning path
+
+This repository is **step 1 of 4** in my Python journey. Each project builds on what I learned in the previous one.
+
+| Step | Project | What was new |
+|---|---|---|
+| **1** | **Task list (CLI)** (you are here) | Layered project, dataclasses and JSON persistence |
+| 2 | [Turn-based game](https://github.com/lucasfernandesbr/turn-game) | Inheritance, encapsulation and tests with `unittest` |
+| 3 | [Task API](https://github.com/lucasfernandesbr/flask-task-api) | Flask, REST, service layer and `pytest` |
+| 4 | [Authentication API](https://github.com/lucasfernandesbr/flask-auth-api) | Database, sessions, roles, bcrypt and Docker |
+
+- **Next step:** [Turn-based game](https://github.com/lucasfernandesbr/turn-game), focused on object-oriented programming and tests.
+
+## What I practiced in this project
+
+- A program organized with an entry point, packages and modules.
+- `@dataclass` for the model and `Enum` for the screens.
+- Type hints throughout the code.
+- Repository pattern, separating the data from the screens.
+- Tasks saved to JSON between runs.
+
+## How to run
 
 ```bash
 python main.py
 ```
 
-Requer Python 3.10 ou superior (usa sintaxe de tipos como `int | None`).
-O projeto não possui dependências externas.
+Requires Python 3.10 or later (it uses type syntax such as `int | None`).
+The project has no external dependencies.
 
-## Funcionalidades
+## Features
 
-- Listar todas as tarefas
-- Adicionar uma tarefa (título + descrição)
-- Visualizar os detalhes de uma tarefa
-- Atualizar uma tarefa
-- Marcar uma tarefa como concluída
-- Remover todas as tarefas concluídas
-- As tarefas são salvas em `tasks.json` e recarregadas ao abrir o programa
+- List all tasks
+- Add a task (title + description)
+- View the details of a task
+- Update a task
+- Mark a task as completed
+- Remove all completed tasks
+- Tasks are saved to `tasks.json` and reloaded when the program starts
 
-## Estrutura
+## Structure
 
 ```
-main.py                 Ponto de entrada do aplicativo
+main.py                 Application entry point
 app/
-  core.py               App: estado global e laço principal de navegação
-  models.py             Modelo de dados (Task)
-  navigation.py         Enum Screen (telas do aplicativo)
-  repository.py         TaskRepository: regras de negócio + persistência
-  storage.py            Leitura/escrita do JSON
-  ui.py                 Funções auxiliares de entrada e exibição
-  screens/              Uma tela por arquivo (menu, lista, visualizar, etc.)
+  core.py               App: global state and main navigation loop
+  models.py             Data model (Task)
+  navigation.py         Screen enum (application screens)
+  repository.py         TaskRepository: business rules + persistence
+  storage.py            JSON reading/writing
+  ui.py                 Input and display helpers
+  screens/              One screen per file (menu, list, view, etc.)
 ```
 
-## Arquitetura
+## Architecture
 
-O aplicativo é uma pequena máquina de estados:
+The application is a small state machine:
 
-- `App` guarda o estado (tarefas e tela atual) e, no laço principal,
-  chama a função `run()` da tela atual repetidamente.
-- Cada tela decide qual será a próxima atribuindo `app.current_screen`.
-  O programa encerra quando a tela atual vira `None`.
-- A camada de dados (`TaskRepository` + `storage`) é separada das telas,
-  que cuidam apenas de ler o teclado e imprimir informação na tela.
+- `App` holds the state (tasks and current screen) and, in the main loop,
+  repeatedly calls the `run()` function of the current screen.
+- Each screen decides which one comes next by assigning `app.current_screen`.
+  The program ends when the current screen becomes `None`.
+- The data layer (`TaskRepository` + `storage`) is separate from the screens,
+  which only read the keyboard and print information.
+
+## What I took to the next projects
+
+- The split into model, repository and storage returns in the [Task API](https://github.com/lucasfernandesbr/flask-task-api), now over HTTP.
+- Automated tests were missing, and they arrived in the following project.

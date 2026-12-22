@@ -1,15 +1,15 @@
-# Artefatos de compilação do Python
+# Python build artifacts
 __pycache__/
 *.py[cod]
 
-# Ambientes virtuais
+# Virtual environments
 .venv/
 venv/
 
-# Dados gerados em tempo de execução
+# Runtime data
 tasks.json
 
-# Ferramentas locais
+# Local tools
 .tokensave/
 
 # Claude
